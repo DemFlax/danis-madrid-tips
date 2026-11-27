@@ -57,18 +57,25 @@ const QUIZ_CONFIG = {
       afterSay: " (Spoiler: they were all correct. I'm very humble.)",
     },
   ],
-  // Final screen: the guide is unlocked either way; the review is an optional ask.
+  // Final screen: the guide is unlocked either way; the review is an optional ask
+  // (Tripadvisor rules: no incentives, no gating, nothing withheld until someone reviews).
   done: {
     say: "¡Enhorabuena! Your guide is unlocked. Can I ask you one tiny favour?",
     tag: "Unlocked!",
     badge: "GUIDE UNLOCKED",
     title: "Enjoyed today? Tell the world!",
-    lead: "Reviews are how travellers find our tour, and how I get to keep doing what I love. Yours would mean a lot.",
-    hint: "Takes about a minute. Mention Dani so I know it was you!",
-    // Dani's TripAdvisor review link (opens in a new tab; the guide opens here at the same time)
+    lead: "Reviews are how travellers find our tour. Mention Dani and it reaches me too!",
+    // Direct link to the "write a review" form of the tour on Tripadvisor:
+    // https://www.tripadvisor.com/UserReviewEdit-g187514-d<tour id>-....html
     reviewUrl: "",
-    reviewButton: "Write a TripAdvisor review",
+    reviewButton: "Review the tour on TripAdvisor",
+    reviewTime: "Takes 2 minutes",
     tipsButton: "Just show me my Madrid tips",
+    thanksSay: "¡Mil gracias! That means the world. Your Madrid tips are ready.",
+    thanksTitle: "Thank you!",
+    thanksLead: "Finish your review in the TripAdvisor tab, then come back for the tips.",
+    thanksButton: "Show me my Madrid tips",
+    missingSay: "Preview: the TripAdvisor link isn't connected yet.",
   },
 };
 
@@ -235,25 +242,42 @@ const QUIZ_CONFIG = {
     const h = el("h2", null, d.title); h.id = "quiz-title"; h.tabIndex = -1;
     wrap.append(h, el("p", "quiz-done-lead", d.lead));
     const review = el("a", "quiz-review");
-    review.href = d.reviewUrl || "#";
     review.target = "_blank";
     review.rel = "noopener";
+    if (d.reviewUrl) review.href = d.reviewUrl;
+    else { review.href = "#"; review.setAttribute("aria-disabled", "true"); }
     const icon = el("span", "quiz-review-icon", "✍️"); icon.setAttribute("aria-hidden", "true");
-    review.append(icon, el("span", null, d.reviewButton));
-    // Open TripAdvisor in a new tab and unlock the guide here, so nobody loses the tips.
+    const label = el("span", "quiz-review-text");
+    label.append(el("span", "quiz-review-main", d.reviewButton), el("span", "quiz-review-time", d.reviewTime));
+    review.append(icon, label);
+    // The review opens in a new tab; this tab thanks them and keeps the guide one tap away.
     review.addEventListener("click", (e) => {
-      if (!d.reviewUrl) { e.preventDefault(); console.info("[quiz] reviewUrl not set yet."); }
-      setTimeout(unlock, 400);
+      if (!d.reviewUrl) { e.preventDefault(); say(d.missingSay, "oops"); return; }
+      showThanks();
     });
-    const hint = el("p", "quiz-hint", d.hint);
     const tips = el("button", "quiz-skip", d.tipsButton + " →");
     tips.type = "button";
     tips.addEventListener("click", unlock);
-    wrap.append(review, hint, tips);
+    wrap.append(review, tips);
     panel.appendChild(wrap);
     say(d.say, "happy");
     faceGet(d.tag);
     h.focus();
+  }
+
+  function showThanks() {
+    const d = C.done;
+    panel.replaceChildren();
+    const wrap = el("div", "quiz-done");
+    const h = el("h2", null, d.thanksTitle); h.id = "quiz-title"; h.tabIndex = -1;
+    wrap.append(h, el("p", "quiz-done-lead", d.thanksLead));
+    const open = el("button", "quiz-next", d.thanksButton + " →");
+    open.type = "button";
+    open.addEventListener("click", unlock);
+    wrap.appendChild(open);
+    panel.appendChild(wrap);
+    say(d.thanksSay, "happy");
+    h.focus({ preventScroll: true });
   }
 
   function unlock() {

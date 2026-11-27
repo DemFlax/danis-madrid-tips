@@ -94,10 +94,12 @@ html.quiz-locked, html.quiz-locked body { background: var(--red); }
 }
 .quiz-review:active { transform: translateY(3px); box-shadow: 0 3px 0 #b8341f; animation: none; }
 .quiz-review:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-.quiz-review-icon { font-size: 1.3rem; }
-.quiz-hint { margin: 12px 0 4px; color: var(--muted); font-size: .92rem; }
+.quiz-review-icon { font-size: 1.5rem; }
+.quiz-review-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.quiz-review-time { margin-top: 3px; font-size: .9rem; font-weight: 750; opacity: .92; }
+.quiz-review[aria-disabled="true"] { animation: none; }
 .quiz-skip {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 6px; padding: 8px 14px;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 16px; padding: 8px 14px;
   border: 0; background: none; color: var(--ink); font: inherit; font-weight: 800; font-size: 1rem;
   text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer;
 }
