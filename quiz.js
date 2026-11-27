@@ -1,16 +1,14 @@
-/* Dani's Madrid quiz: a 4-question game that unlocks the guide.
+/* Dani's Madrid quiz: a 3-question game that unlocks the guide, then a friendly
+   (optional) TripAdvisor review ask. Nothing is stored or sent anywhere.
    Content lives in QUIZ_CONFIG; the logic below doesn't need editing to change questions. */
 const QUIZ_CONFIG = {
-  // Paste the Google Apps Script web app URL (ends in /exec) to log answers in the Sheet.
-  // Leave empty and the quiz still works; answers just aren't saved.
-  sheetUrl: "",
   storageKey: "dmt-quiz-done",
   // Real-face sticker used for the "you got it" effect and the face confetti
   faceImage: "assets/dani-face.webp",
   // Time on a right answer before moving to the next question (ms)
   advanceAfter: 3000,
   intro: {
-    say: "¡Hola! Before my secret Madrid tips, a tiny quiz. Four questions. Zero pressure. OK, a little pressure.",
+    say: "¡Hola! Before my secret Madrid tips, a tiny quiz. Three questions. Zero pressure. OK, a little pressure.",
     kicker: "QUICK QUIZ",
     title: "Unlock Dani's Madrid tips",
     lead: "Takes 30 seconds. Snacks not included.",
@@ -59,23 +57,18 @@ const QUIZ_CONFIG = {
       afterSay: " (Spoiler: they were all correct. I'm very humble.)",
     },
   ],
-  open: {
-    id: "q4",
-    kicker: "LAST ONE",
-    title: "What did you enjoy most today?",
-    say: "No wrong answers. For real this time.",
-    placeholder: "A dish, a story, a moment…",
-    nudge: "Even one word makes my day. Or tap again to skip.",
-    button: "Unlock my guide",
-    maxLength: 500,
-  },
+  // Final screen: the guide is unlocked either way; the review is an optional ask.
   done: {
-    say: "¡Enhorabuena! You passed with flying colours. Enjoy Madrid!",
-    badge: "GUIDE UNLOCKED",
+    say: "¡Enhorabuena! Your guide is unlocked. Can I ask you one tiny favour?",
     tag: "Unlocked!",
-    title: "You're officially a tapas pro",
-    lead: "Here are my personal recommendations for the rest of your trip.",
-    button: "Show me the tips",
+    badge: "GUIDE UNLOCKED",
+    title: "Enjoyed today? Tell the world!",
+    lead: "Reviews are how travellers find our tour, and how I get to keep doing what I love. Yours would mean a lot.",
+    hint: "Takes about a minute. Mention Dani so I know it was you!",
+    // Dani's TripAdvisor review link (opens in a new tab; the guide opens here at the same time)
+    reviewUrl: "",
+    reviewButton: "Write a TripAdvisor review",
+    tipsButton: "Just show me my Madrid tips",
   },
 };
 
@@ -91,13 +84,8 @@ const QUIZ_CONFIG = {
   const avatar = quiz.querySelector(".quiz-avatar");
   const progress = quiz.querySelector(".quiz-progress");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const steps = C.questions.length + 1;
+  const steps = C.questions.length;
 
-  const result = {
-    sid: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
-    startedAt: new Date().toISOString(),
-    answers: {},
-  };
   let moodTimer;
 
   const el = (tag, cls, text) => {
@@ -204,9 +192,7 @@ const QUIZ_CONFIG = {
     const h = heading(`QUESTION ${i + 1} OF ${steps}`, q.title);
     const list = el("ul", "quiz-options");
     list.setAttribute("aria-labelledby", "quiz-title");
-    const record = { tries: 0, wrong: [] };
-    result.answers[q.id] = record;
-    const advance = () => (i + 1 < C.questions.length ? showQuestion(i + 1) : showOpen());
+    const advance = () => (i + 1 < C.questions.length ? showQuestion(i + 1) : showDone());
 
     q.options.forEach((opt, n) => {
       const li = el("li");
@@ -217,10 +203,8 @@ const QUIZ_CONFIG = {
       b.append(icon, el("span", "opt-text", opt.text), mark);
       b.addEventListener("click", () => {
         if (list.classList.contains("locked") || b.classList.contains("is-wrong")) return;
-        record.tries++;
         const right = q.allCorrect || opt.correct;
         if (right) {
-          record.answer = opt.text;
           b.classList.add("is-right"); mark.textContent = "✓";
           b.setAttribute("aria-pressed", "true");
           list.classList.add("locked");
@@ -229,7 +213,6 @@ const QUIZ_CONFIG = {
           setProgress(i + 1);
           setTimeout(advance, C.advanceAfter);
         } else {
-          record.wrong.push(opt.text);
           b.classList.add("is-wrong"); mark.textContent = "✗";
           b.setAttribute("aria-disabled", "true");
           say(opt.say, "oops");
@@ -243,34 +226,6 @@ const QUIZ_CONFIG = {
     focusTitle(h, true);
   }
 
-  function showOpen() {
-    const o = C.open;
-    setProgress(steps - 1);
-    const h = heading(o.kicker, o.title);
-    const field = el("div", "quiz-field");
-    const label = el("label", "quiz-lead", "A few words is plenty (optional, but appreciated).");
-    label.htmlFor = "quiz-open";
-    const ta = el("textarea");
-    ta.id = "quiz-open"; ta.maxLength = o.maxLength; ta.rows = 4; ta.placeholder = o.placeholder;
-    ta.setAttribute("aria-describedby", "quiz-count");
-    const count = el("p", "quiz-count", `0 / ${o.maxLength}`); count.id = "quiz-count";
-    ta.addEventListener("input", () => { count.textContent = `${ta.value.length} / ${o.maxLength}`; });
-    field.append(label, ta, count);
-    const submit = el("button", "quiz-submit", o.button + " 🔓");
-    submit.type = "button";
-    let nudged = false;
-    submit.addEventListener("click", () => {
-      const text = ta.value.trim();
-      if (!text && !nudged) { nudged = true; say(o.nudge, "oops"); ta.focus(); return; }
-      result.answers[o.id] = { answer: text };
-      send();
-      showDone();
-    });
-    panel.append(field, submit);
-    say(o.say);
-    focusTitle(h, true);
-  }
-
   function showDone() {
     const d = C.done;
     setProgress(steps);
@@ -278,11 +233,23 @@ const QUIZ_CONFIG = {
     const wrap = el("div", "quiz-done");
     wrap.appendChild(el("span", "quiz-badge", d.badge));
     const h = el("h2", null, d.title); h.id = "quiz-title"; h.tabIndex = -1;
-    wrap.append(h, el("p", null, d.lead));
-    const open = el("button", "quiz-next", d.button + " →");
-    open.type = "button";
-    open.addEventListener("click", unlock);
-    wrap.appendChild(open);
+    wrap.append(h, el("p", "quiz-done-lead", d.lead));
+    const review = el("a", "quiz-review");
+    review.href = d.reviewUrl || "#";
+    review.target = "_blank";
+    review.rel = "noopener";
+    const icon = el("span", "quiz-review-icon", "✍️"); icon.setAttribute("aria-hidden", "true");
+    review.append(icon, el("span", null, d.reviewButton));
+    // Open TripAdvisor in a new tab and unlock the guide here, so nobody loses the tips.
+    review.addEventListener("click", (e) => {
+      if (!d.reviewUrl) { e.preventDefault(); console.info("[quiz] reviewUrl not set yet."); }
+      setTimeout(unlock, 400);
+    });
+    const hint = el("p", "quiz-hint", d.hint);
+    const tips = el("button", "quiz-skip", d.tipsButton + " →");
+    tips.type = "button";
+    tips.addEventListener("click", unlock);
+    wrap.append(review, hint, tips);
     panel.appendChild(wrap);
     say(d.say, "happy");
     faceGet(d.tag);
@@ -296,34 +263,6 @@ const QUIZ_CONFIG = {
     window.scrollTo(0, 0);
     const h1 = document.querySelector("h1");
     if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
-  }
-
-  function send() {
-    if (!C.sheetUrl) { console.info("[quiz] sheetUrl not set: answers not saved."); return; }
-    const a = result.answers;
-    const pick = (id) => a[id] || {};
-    const payload = {
-      sid: result.sid,
-      startedAt: result.startedAt,
-      seconds: Math.round((Date.now() - Date.parse(result.startedAt)) / 1000),
-      q1: pick("q1").answer, q1Tries: pick("q1").tries, q1Wrong: (pick("q1").wrong || []).join(" | "),
-      q2: pick("q2").answer, q2Tries: pick("q2").tries, q2Wrong: (pick("q2").wrong || []).join(" | "),
-      q3: pick("q3").answer,
-      q4: pick("q4").answer,
-      lang: navigator.language || "",
-      tz: (Intl.DateTimeFormat().resolvedOptions().timeZone) || "",
-      device: window.matchMedia("(pointer: coarse)").matches ? "mobile" : "desktop",
-      src: new URLSearchParams(location.search).get("src") || "",
-    };
-    try {
-      fetch(C.sheetUrl, {
-        method: "POST",
-        mode: "no-cors",
-        keepalive: true,
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
-      }).catch(() => {});
-    } catch (e) { /* never block the guide on logging */ }
   }
 
   for (let i = 0; i < steps; i++) progress.appendChild(el("li"));
