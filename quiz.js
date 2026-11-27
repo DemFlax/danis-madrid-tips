@@ -5,6 +5,10 @@ const QUIZ_CONFIG = {
   // Leave empty and the quiz still works; answers just aren't saved.
   sheetUrl: "",
   storageKey: "dmt-quiz-done",
+  // Real-face sticker used for the "you got it" effect and the face confetti
+  faceImage: "assets/dani-face.webp",
+  // Time on a right answer before moving to the next question (ms)
+  advanceAfter: 3000,
   intro: {
     say: "¡Hola! Before my secret Madrid tips, a tiny quiz. Four questions. Zero pressure. OK, a little pressure.",
     kicker: "QUICK QUIZ",
@@ -16,6 +20,7 @@ const QUIZ_CONFIG = {
     {
       id: "q1",
       title: "What do locals drink instead of sangria?",
+      tag: "¡Olé!",
       say: "Easy one to warm up. I hope.",
       options: [
         { text: "Tinto de verano", icon: "🍷", correct: true,
@@ -29,6 +34,7 @@ const QUIZ_CONFIG = {
     {
       id: "q2",
       title: "How do Spaniards do tapas?",
+      tag: "¡Eso es!",
       say: "You did this today, so no excuses.",
       options: [
         { text: "Bar hopping", icon: "🚶", correct: true,
@@ -42,6 +48,7 @@ const QUIZ_CONFIG = {
     {
       id: "q3",
       title: "Who's your favourite guide ever?",
+      tag: "Correct! x3",
       say: "Take your time. Think carefully.",
       allCorrect: true,
       options: [
@@ -65,6 +72,7 @@ const QUIZ_CONFIG = {
   done: {
     say: "¡Enhorabuena! You passed with flying colours. Enjoy Madrid!",
     badge: "GUIDE UNLOCKED",
+    tag: "Unlocked!",
     title: "You're officially a tapas pro",
     lead: "Here are my personal recommendations for the rest of your trip.",
     button: "Show me the tips",
@@ -116,23 +124,55 @@ const QUIZ_CONFIG = {
     progress.setAttribute("aria-label", i < steps ? `Question ${i + 1} of ${steps}` : "Quiz complete");
   }
 
-  function confetti() {
-    if (reduceMotion) return;
-    const box = el("div", "quiz-confetti");
+  // "You got it": Dani's real face zooms in with sun rays, then bursts into falling mini faces.
+  function faceGet(label) {
+    if (reduceMotion || !Element.prototype.animate) return;
+    const box = el("div", "face-get");
     box.setAttribute("aria-hidden", "true");
-    const colours = ["#f6bd41", "#17213a", "#fffdf7", "#e94b35"];
-    for (let i = 0; i < 26; i++) {
-      const bit = el("i", i % 4 === 0 ? "olive" : "");
-      if (i % 4) bit.style.background = colours[i % colours.length];
-      bit.style.left = Math.random() * 100 + "%";
-      bit.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
-      bit.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
-      bit.style.setProperty("--t", (1.1 + Math.random() * 0.9) + "s");
-      bit.style.animationDelay = Math.random() * 0.25 + "s";
-      box.appendChild(bit);
+    const rays = el("div", "face-rays");
+    const img = el("img"); img.src = C.faceImage; img.alt = "";
+    box.append(rays, img, el("span", "face-tag", label));
+    quiz.appendChild(box);
+    const T = "translate(-50%, -50%) ";
+    box.animate([
+      { transform: T + "scale(.05) rotate(-40deg)", opacity: 0 },
+      { transform: T + "scale(1.18) rotate(6deg)", opacity: 1, offset: .7 },
+      { transform: T + "scale(1) rotate(0)", opacity: 1 },
+    ], { duration: 650, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" });
+    setTimeout(() => {
+      const r = box.getBoundingClientRect();
+      faceBurst(r.left + r.width / 2, r.top + r.height / 2);
+      box.animate([
+        { transform: T + "scale(1)", opacity: 1 },
+        { transform: T + "scale(1.6)", opacity: 0 },
+      ], { duration: 260, easing: "ease-in", fill: "forwards" }).onfinish = () => box.remove();
+    }, 1150);
+  }
+
+  function faceBurst(x, y) {
+    const H = window.innerHeight, W = window.innerWidth;
+    const colours = ["#f6bd41", "#17213a", "#fffdf7"];
+    for (let i = 0; i < 30; i++) {
+      const kind = i < 14 ? "face" : i % 3 === 0 ? "olive" : "paper";
+      const bit = el("div", "face-bit" + (kind === "face" ? "" : " " + kind));
+      if (kind === "face") {
+        const img = el("img"); img.src = C.faceImage; img.alt = "";
+        bit.style.width = (30 + Math.random() * 26) + "px";
+        bit.appendChild(img);
+      } else if (kind === "paper") {
+        bit.style.background = colours[i % colours.length];
+      }
+      quiz.appendChild(bit);
+      const dx = (Math.random() * 2 - 1) * W * 0.55;
+      const up = -(80 + Math.random() * H * 0.35);
+      const spin = (Math.random() * 2 - 1) * 540;
+      const dur = 1500 + Math.random() * 900;
+      bit.animate([
+        { transform: `translate(${x}px, ${y}px) translate(-50%, -50%) scale(.3) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x + dx * 0.6}px, ${y + up}px) translate(-50%, -50%) scale(1) rotate(${spin * 0.4}deg)`, opacity: 1, offset: .3 },
+        { transform: `translate(${x + dx}px, ${H + 80}px) translate(-50%, -50%) scale(1) rotate(${spin}deg)`, opacity: 1 },
+      ], { duration: dur, easing: "cubic-bezier(.25,.6,.55,1)", fill: "forwards" }).onfinish = () => bit.remove();
     }
-    document.body.appendChild(box);
-    setTimeout(() => box.remove(), 2600);
   }
 
   function heading(kicker, title, lead) {
@@ -166,10 +206,7 @@ const QUIZ_CONFIG = {
     list.setAttribute("aria-labelledby", "quiz-title");
     const record = { tries: 0, wrong: [] };
     result.answers[q.id] = record;
-    const next = el("button", "quiz-next", (i + 1 < C.questions.length ? "Next question" : "Last one") + " →");
-    next.type = "button";
-    next.hidden = true;
-    next.addEventListener("click", () => (i + 1 < C.questions.length ? showQuestion(i + 1) : showOpen()));
+    const advance = () => (i + 1 < C.questions.length ? showQuestion(i + 1) : showOpen());
 
     q.options.forEach((opt, n) => {
       const li = el("li");
@@ -188,10 +225,9 @@ const QUIZ_CONFIG = {
           b.setAttribute("aria-pressed", "true");
           list.classList.add("locked");
           say(opt.say + (q.afterSay || ""), "happy");
-          confetti();
-          next.hidden = false;
-          next.focus({ preventScroll: true });
-          next.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+          faceGet(q.tag);
+          setProgress(i + 1);
+          setTimeout(advance, C.advanceAfter);
         } else {
           record.wrong.push(opt.text);
           b.classList.add("is-wrong"); mark.textContent = "✗";
@@ -202,7 +238,7 @@ const QUIZ_CONFIG = {
       li.appendChild(b);
       list.appendChild(li);
     });
-    panel.append(list, next);
+    panel.append(list);
     say(q.say);
     focusTitle(h, true);
   }
@@ -249,7 +285,7 @@ const QUIZ_CONFIG = {
     wrap.appendChild(open);
     panel.appendChild(wrap);
     say(d.say, "happy");
-    confetti();
+    faceGet(d.tag);
     h.focus();
   }
 
@@ -291,5 +327,13 @@ const QUIZ_CONFIG = {
   }
 
   for (let i = 0; i < steps; i++) progress.appendChild(el("li"));
+  avatar.classList.add("is-enter");
+  avatar.addEventListener("animationend", (e) => { if (e.animationName === "av-drop") avatar.classList.remove("is-enter"); });
+  // Tap the minion for a twirl
+  avatar.addEventListener("click", () => {
+    if (avatar.classList.contains("is-happy") || avatar.classList.contains("is-oops")) return;
+    avatar.classList.remove("is-twirl"); void avatar.offsetWidth; avatar.classList.add("is-twirl");
+    setTimeout(() => avatar.classList.remove("is-twirl"), 850);
+  });
   showIntro();
 })();
