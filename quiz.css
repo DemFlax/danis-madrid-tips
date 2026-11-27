@@ -98,12 +98,10 @@ html.quiz-locked, html.quiz-locked body { background: var(--red); }
 .quiz-review-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
 .quiz-review-time { margin-top: 3px; font-size: .9rem; font-weight: 750; opacity: .92; }
 .quiz-review[aria-disabled="true"] { animation: none; }
-.quiz-skip {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 16px; padding: 8px 14px;
-  border: 0; background: none; color: var(--ink); font: inherit; font-weight: 800; font-size: 1rem;
-  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer;
-}
-.quiz-skip:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
+/* Small close button in the card corner: discreet, but a full 44px touch target */
+.quiz-close { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.quiz-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.quiz-close:focus-visible { outline: 3px solid var(--ink); outline-offset: -4px; }
 @keyframes quiz-nudge { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.04) rotate(-1deg); } 90% { transform: scale(1.02) rotate(1deg); } }
 
 /* ---------- Minion (Dani's cut-out avatar) ---------- */

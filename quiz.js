@@ -70,7 +70,7 @@ const QUIZ_CONFIG = {
     reviewUrl: "",
     reviewButton: "Review the tour on TripAdvisor",
     reviewTime: "Takes 2 minutes",
-    tipsButton: "Just show me my Madrid tips",
+    closeLabel: "Close and show my Madrid tips",
     thanksSay: "¡Mil gracias! That means the world. Your Madrid tips are ready.",
     thanksTitle: "Thank you!",
     thanksLead: "Finish your review in the TripAdvisor tab, then come back for the tips.",
@@ -255,11 +255,14 @@ const QUIZ_CONFIG = {
       if (!d.reviewUrl) { e.preventDefault(); say(d.missingSay, "oops"); return; }
       showThanks();
     });
-    const tips = el("button", "quiz-skip", d.tipsButton + " →");
-    tips.type = "button";
-    tips.addEventListener("click", unlock);
-    wrap.append(review, tips);
-    panel.appendChild(wrap);
+    // Discreet way out: a small close button in the corner of the card (always works).
+    const close = el("button", "quiz-close");
+    close.type = "button";
+    close.setAttribute("aria-label", d.closeLabel);
+    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+    close.addEventListener("click", unlock);
+    wrap.append(review);
+    panel.append(wrap, close);
     say(d.say, "happy");
     faceGet(d.tag);
     h.focus();
