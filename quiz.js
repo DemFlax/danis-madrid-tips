@@ -6,7 +6,7 @@ const QUIZ_CONFIG = {
   // Real-face sticker used for the "you got it" effect and the face confetti
   faceImage: "assets/dani-face.webp",
   // Time on a right answer before moving to the next question (ms)
-  advanceAfter: 3000,
+  advanceAfter: 2000,
   intro: {
     say: "¡Hola! Before my secret Madrid tips, a tiny quiz. Three questions. Zero pressure. OK, a little pressure.",
     kicker: "QUICK QUIZ",
@@ -65,9 +65,8 @@ const QUIZ_CONFIG = {
     badge: "GUIDE UNLOCKED",
     title: "Enjoyed today? Tell the world!",
     lead: "Reviews are how travellers find our tour. Mention Dani and it reaches me too!",
-    // Direct link to the "write a review" form of the tour on Tripadvisor:
-    // https://www.tripadvisor.com/UserReviewEdit-g187514-d<tour id>-....html
-    reviewUrl: "",
+    // Direct link to Tripadvisor's "write a review" form for Devour Tours Madrid
+    reviewUrl: "https://www.tripadvisor.com/UserReviewEdit-g187514-d3388332-Devour_Tours-Madrid.html",
     reviewButton: "Review the tour on TripAdvisor",
     reviewTime: "Takes 2 minutes",
     closeLabel: "Close and show my Madrid tips",
@@ -133,7 +132,7 @@ const QUIZ_CONFIG = {
       { transform: T + "scale(.05) rotate(-40deg)", opacity: 0 },
       { transform: T + "scale(1.18) rotate(6deg)", opacity: 1, offset: .7 },
       { transform: T + "scale(1) rotate(0)", opacity: 1 },
-    ], { duration: 650, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" });
+    ], { duration: 450, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" });
     setTimeout(() => {
       const r = box.getBoundingClientRect();
       faceBurst(r.left + r.width / 2, r.top + r.height / 2);
@@ -141,7 +140,7 @@ const QUIZ_CONFIG = {
         { transform: T + "scale(1)", opacity: 1 },
         { transform: T + "scale(1.6)", opacity: 0 },
       ], { duration: 260, easing: "ease-in", fill: "forwards" }).onfinish = () => box.remove();
-    }, 1150);
+    }, 750);
   }
 
   function faceBurst(x, y) {
