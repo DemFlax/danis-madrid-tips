@@ -8,8 +8,113 @@
     <title>Dani's Madrid Tips</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e94b35'/%3E%3Cpath d='M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16Zm0 10a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z' fill='%23fff8ea'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="quiz.css" />
+    <script>
+      try { if (localStorage.getItem("dmt-quiz-done") !== "1") document.documentElement.classList.add("quiz-locked"); }
+      catch (e) { document.documentElement.classList.add("quiz-locked"); }
+    </script>
   </head>
   <body>
+    <div class="quiz" id="quiz">
+      <div class="quiz-inner">
+        <div class="quiz-top">
+          <p class="eyebrow">MADRID, THE DANI WAY</p>
+          <ol class="quiz-progress" aria-label="Quiz progress"></ol>
+        </div>
+        <div class="quiz-stage">
+          <div class="quiz-avatar">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 250" class="dani-avatar" aria-hidden="true" focusable="false">
+            <defs>
+              <filter id="paper" x="-10%" y="-10%" width="130%" height="130%">
+                <feDropShadow dx="1.6" dy="2.4" stdDeviation="0" flood-color="#17213a" flood-opacity=".22"/>
+              </filter>
+            </defs>
+            <ellipse cx="110" cy="240" rx="58" ry="7" fill="#17213a" opacity=".16"/>
+            <g class="av-body" filter="url(#paper)">
+              <!-- legs -->
+              <path d="M78 205 L80 232 L102 232 L103 205 Z" fill="#17213a"/>
+              <path d="M117 205 L118 232 L140 232 L142 205 Z" fill="#17213a"/>
+              <path d="M72 236 q0 -9 16 -9 h16 v10 z" fill="#e94b35"/>
+              <path d="M116 237 v-10 h16 q16 0 16 9 z" fill="#e94b35"/>
+              <!-- right arm (viewer right), resting -->
+              <path d="M152 150 q20 14 22 44 l-14 3 q-4 -22 -16 -34 z" fill="#b5bdb2"/>
+              <circle cx="167" cy="199" r="9" fill="#f0c3a1"/>
+              <!-- t-shirt torso -->
+              <path d="M64 148 q46 -14 92 0 q8 30 4 62 q-50 8 -100 0 q-4 -32 4 -62 z" fill="#b5bdb2"/>
+              <path d="M88 150 q22 10 44 0" fill="none" stroke="#9ea79b" stroke-width="3" stroke-linecap="round"/>
+              <!-- bag strap -->
+              <path d="M70 150 L88 210" stroke="#b8463a" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <!-- thumbs-up arm (viewer left) -->
+            <g class="av-arm" filter="url(#paper)">
+              <path d="M44 166 L30 130" stroke="#f0c3a1" stroke-width="15" stroke-linecap="round"/>
+              <path d="M72 150 q-24 -2 -34 18 q10 12 26 8 z" fill="#b5bdb2"/>
+              <g class="av-beads">
+                <circle cx="21" cy="133" r="3" fill="#1c1a1f"/><circle cx="26.5" cy="135.5" r="3" fill="#f6f1e6"/>
+                <circle cx="32" cy="136" r="3" fill="#1c1a1f"/><circle cx="37.5" cy="134.5" r="3" fill="#f6f1e6"/>
+              </g>
+              <g class="av-hand">
+                <rect x="15" y="104" width="28" height="27" rx="9" fill="#f0c3a1"/>
+                <rect x="29" y="81" width="12" height="30" rx="6" fill="#f0c3a1"/>
+                <path d="M17 113 h11 M17 120 h11 M18 127 h10" stroke="#d29c7c" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
+            </g>
+            <!-- head (sits straight on body: no neck) -->
+            <g class="av-head" filter="url(#paper)">
+              <circle cx="50" cy="98" r="11" fill="#e9b796"/>
+              <circle cx="170" cy="98" r="11" fill="#e9b796"/>
+              <path d="M110 30 c40 0 62 26 62 66 c0 38 -26 62 -62 62 c-36 0 -62 -24 -62 -62 c0 -40 22 -66 62 -66 z" fill="#f0c3a1"/>
+              <!-- hair tufts under brim -->
+              <path d="M50 74 q-4 -14 6 -20 q4 -10 14 -6 q-12 8 -10 26 q-4 6 -10 0 z" fill="#3a2a22"/>
+              <path d="M170 74 q4 -14 -6 -20 q-4 -10 -14 -6 q12 8 10 26 q4 6 10 0 z" fill="#3a2a22"/>
+              <!-- beard -->
+              <path d="M56 106 q6 48 54 50 q48 -2 54 -50 q-8 16 -18 18 q-12 -10 -36 -10 q-24 0 -36 10 q-10 -2 -18 -18 z" fill="#a8a299"/>
+              <path d="M80 120 q30 -14 60 0 q-6 -2 -30 -3 q-24 1 -30 3 z" fill="#7d776f"/>
+              <!-- mouths -->
+              <g class="av-mouth av-mouth-laugh">
+                <path d="M86 124 q24 4 48 0 q-4 24 -24 24 q-20 0 -24 -24 z" fill="#7a2620"/>
+                <path d="M89 125 q21 4 42 0 l-1 6 q-20 3 -40 0 z" fill="#fffdf7"/>
+                <path d="M100 142 q10 -6 20 0 q-10 6 -20 0 z" fill="#d9655a"/>
+              </g>
+              <g class="av-mouth av-mouth-o">
+                <ellipse cx="110" cy="133" rx="9" ry="11" fill="#7a2620"/>
+              </g>
+              <!-- nose -->
+              <path d="M110 92 q10 12 4 20 q-6 3 -12 0" fill="#e2a988"/>
+              <!-- cheeks -->
+              <circle cx="74" cy="108" r="9" fill="#ec9c8c" opacity=".55"/>
+              <circle cx="146" cy="108" r="9" fill="#ec9c8c" opacity=".55"/>
+              <!-- eyes: happy squint + round (for blink/oops) -->
+              <g class="av-eyes av-eyes-happy" fill="none" stroke="#17213a" stroke-width="4.5" stroke-linecap="round">
+                <path d="M78 92 q9 -9 18 0"/><path d="M124 92 q9 -9 18 0"/>
+              </g>
+              <g class="av-eyes av-eyes-round" fill="#17213a">
+                <ellipse cx="87" cy="90" rx="5" ry="6.5"/><ellipse cx="133" cy="90" rx="5" ry="6.5"/>
+                <circle cx="88.5" cy="88" r="1.6" fill="#fff"/><circle cx="134.5" cy="88" r="1.6" fill="#fff"/>
+              </g>
+              <g class="av-brows" fill="#3a2a22">
+                <path d="M76 78 q11 -7 22 -2 l-1 4 q-10 -3 -20 2 z"/>
+                <path d="M144 78 q-11 -7 -22 -2 l1 4 q10 -3 20 2 z"/>
+              </g>
+              <g class="av-hair" fill="#3a2a22">
+                <path d="M56 80 q0 -28 54 -26 q54 -2 54 26 q-6 -6 -12 -5 q-42 -13 -84 0 q-6 -1 -12 5 z"/>
+                <circle cx="64" cy="70" r="8"/><circle cx="76" cy="62" r="8"/><circle cx="91" cy="58" r="7"/><circle cx="104" cy="60" r="5"/><circle cx="132" cy="60" r="6"/><circle cx="146" cy="64" r="8"/><circle cx="156" cy="73" r="7"/>
+              </g>
+              <!-- fedora -->
+              <g class="av-hat" transform="rotate(7 110 46) translate(0 -6)">
+                <path d="M72 50 q-2 -30 16 -36 q22 6 44 0 q18 6 16 36 z" fill="#ece0c2"/>
+                <path d="M92 18 q18 6 36 0" fill="none" stroke="#d6c7a2" stroke-width="3" stroke-linecap="round"/>
+                <path d="M72 42 q38 8 76 0 l0 10 q-38 8 -76 0 z" fill="#7a4a2e"/>
+                <path d="M30 56 q80 -22 160 0 q-6 10 -26 8 q-54 -10 -108 0 q-20 2 -26 -8 z" fill="#f3e9cf"/>
+              </g>
+            </g>
+          </svg>
+          </div>
+          <div class="quiz-bubble" aria-live="polite"><p></p></div>
+        </div>
+        <section class="quiz-card" aria-labelledby="quiz-title"></section>
+      </div>
+    </div>
     <header class="hero">
       <div class="hero-copy">
         <p class="eyebrow">MADRID, THE DANI WAY</p>
@@ -237,5 +342,6 @@
         }
       });
     </script>
+    <script src="quiz.js"></script>
   </body>
 </html>
