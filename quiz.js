@@ -2,7 +2,7 @@
    (optional) TripAdvisor review ask. Nothing is stored or sent anywhere.
    Content lives in QUIZ_CONFIG; the logic below doesn't need editing to change questions. */
 const QUIZ_CONFIG = {
-  // Set once this phone has finished the quiz; then the intro offers a skip button
+  // Set once this phone has finished the quiz (informative only: the game QR always shows the quiz)
   storageKey: "dmt-quiz-done",
   // Set while this tab has the guide unlocked; read by the inline script in index.html
   tabKey: "dmt-tab-unlocked",
@@ -16,8 +16,6 @@ const QUIZ_CONFIG = {
     title: "Unlock Dani's Madrid tips",
     lead: "Takes 30 seconds. Snacks not included.",
     button: "Let's play",
-    // Only shown on phones that already finished the quiz once
-    skip: "Already played? Skip to the tips",
   },
   questions: [
     {
@@ -194,14 +192,6 @@ const QUIZ_CONFIG = {
     go.type = "button";
     go.addEventListener("click", () => showQuestion(0));
     panel.appendChild(go);
-    let played = false;
-    try { played = localStorage.getItem(C.storageKey) === "1"; } catch (e) {}
-    if (played) {
-      const skip = el("button", "quiz-skip", C.intro.skip);
-      skip.type = "button";
-      skip.addEventListener("click", unlock);
-      panel.appendChild(skip);
-    }
     say(C.intro.say);
   }
 
@@ -296,7 +286,7 @@ const QUIZ_CONFIG = {
   }
 
   function unlock() {
-    try { localStorage.setItem(C.storageKey, "1"); } catch (e) { /* storage blocked: no skip button next time */ }
+    try { localStorage.setItem(C.storageKey, "1"); } catch (e) { /* storage blocked: nothing lost */ }
     try { sessionStorage.setItem(C.tabKey, "1"); } catch (e) { /* storage blocked: quiz shows again on reload */ }
     root.classList.remove("quiz-locked");
     quiz.remove();

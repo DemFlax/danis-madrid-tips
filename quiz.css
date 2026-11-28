@@ -76,8 +76,6 @@ html.quiz-locked, html.quiz-locked body { background: var(--red); }
 .quiz-next:active { transform: translateY(3px); box-shadow: 0 3px 0 #b8341f; }
 .quiz-next:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .quiz-next[hidden] { display: none; }
-.quiz-skip { display: block; margin: 14px auto 0; min-height: 44px; padding: 8px 12px; border: 0; background: none; color: var(--ink); font: inherit; font-size: .92rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; opacity: .75; cursor: pointer; }
-.quiz-skip:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 .quiz-next { animation: quiz-pop .3s ease; }
 
 .quiz-done { text-align: center; }
