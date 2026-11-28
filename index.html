@@ -10,8 +10,13 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="quiz.css" />
     <script>
-      try { if (localStorage.getItem("dmt-quiz-done") !== "1") document.documentElement.classList.add("quiz-locked"); }
-      catch (e) { document.documentElement.classList.add("quiz-locked"); }
+      // Quiz on every scan of the game QR. Skipped for the direct link (?tips, used by /tips/)
+      // and once this tab has unlocked the guide (so coming back from Maps doesn't replay it).
+      (function () {
+        if (/[?&]tips(?:[=&]|$)/.test(location.search)) return;
+        try { if (sessionStorage.getItem("dmt-tab-unlocked") === "1") return; } catch (e) {}
+        document.documentElement.classList.add("quiz-locked");
+      })();
     </script>
   </head>
   <body>
