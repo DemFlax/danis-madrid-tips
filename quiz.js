@@ -1,5 +1,5 @@
-/* Dani's Madrid quiz: a 3-question game that unlocks the guide, then a friendly
-   (optional) TripAdvisor review ask. Nothing is stored or sent anywhere.
+/* Dani's Madrid quiz: a 3-question game that unlocks the guide straight away.
+   Nothing is stored or sent anywhere.
    Content lives in QUIZ_CONFIG; the logic below doesn't need editing to change questions. */
 const QUIZ_CONFIG = {
   // Set once this phone has finished the quiz (informative only: the game QR always shows the quiz)
@@ -10,6 +10,8 @@ const QUIZ_CONFIG = {
   faceImage: "assets/dani-face.webp",
   // Time on a right answer before moving to the next question (ms)
   advanceAfter: 2000,
+  // Time on the last right answer before the guide opens (a bit longer to read the joke)
+  finishAfter: 3000,
   intro: {
     say: "¡Hola! Before my secret Madrid tips, a tiny quiz. Three questions. Zero pressure. OK, a little pressure.",
     kicker: "QUICK QUIZ",
@@ -60,25 +62,6 @@ const QUIZ_CONFIG = {
       afterSay: " (Spoiler: they were all correct. I'm very humble.)",
     },
   ],
-  // Final screen: the guide is unlocked either way; the review is an optional ask
-  // (Tripadvisor rules: no incentives, no gating, nothing withheld until someone reviews).
-  done: {
-    say: "¡Enhorabuena! Your guide is unlocked. Can I ask you one tiny favour?",
-    tag: "Unlocked!",
-    badge: "GUIDE UNLOCKED",
-    title: "Enjoyed today? Tell the world!",
-    lead: "Reviews are how travellers find our tour. Mention Dani and it reaches me too!",
-    // Direct link to Tripadvisor's "write a review" form for Devour Tours Madrid
-    reviewUrl: "https://www.tripadvisor.com/UserReviewEdit-g187514-d3388332-Devour_Tours-Madrid.html",
-    reviewButton: "Review the tour on TripAdvisor",
-    reviewTime: "Takes 2 minutes",
-    closeLabel: "Close and show my Madrid tips",
-    thanksSay: "¡Mil gracias! That means the world. Your Madrid tips are ready.",
-    thanksTitle: "Thank you!",
-    thanksLead: "Finish your review in the TripAdvisor tab, then come back for the tips.",
-    thanksButton: "Show me my Madrid tips",
-    missingSay: "Preview: the TripAdvisor link isn't connected yet.",
-  },
 };
 
 (() => {
@@ -201,7 +184,8 @@ const QUIZ_CONFIG = {
     const h = heading(`QUESTION ${i + 1} OF ${steps}`, q.title);
     const list = el("ul", "quiz-options");
     list.setAttribute("aria-labelledby", "quiz-title");
-    const advance = () => (i + 1 < C.questions.length ? showQuestion(i + 1) : showDone());
+    const last = i + 1 === steps;
+    const advance = () => (last ? unlock() : showQuestion(i + 1));
 
     q.options.forEach((opt, n) => {
       const li = el("li");
@@ -220,7 +204,7 @@ const QUIZ_CONFIG = {
           say(opt.say + (q.afterSay || ""), "happy");
           faceGet(q.tag);
           setProgress(i + 1);
-          setTimeout(advance, C.advanceAfter);
+          setTimeout(advance, last ? C.finishAfter : C.advanceAfter);
         } else {
           b.classList.add("is-wrong"); mark.textContent = "✗";
           b.setAttribute("aria-disabled", "true");
@@ -233,56 +217,6 @@ const QUIZ_CONFIG = {
     panel.append(list);
     say(q.say);
     focusTitle(h, true);
-  }
-
-  function showDone() {
-    const d = C.done;
-    setProgress(steps);
-    panel.replaceChildren();
-    const wrap = el("div", "quiz-done");
-    wrap.appendChild(el("span", "quiz-badge", d.badge));
-    const h = el("h2", null, d.title); h.id = "quiz-title"; h.tabIndex = -1;
-    wrap.append(h, el("p", "quiz-done-lead", d.lead));
-    const review = el("a", "quiz-review");
-    review.target = "_blank";
-    review.rel = "noopener";
-    if (d.reviewUrl) review.href = d.reviewUrl;
-    else { review.href = "#"; review.setAttribute("aria-disabled", "true"); }
-    const icon = el("span", "quiz-review-icon", "✍️"); icon.setAttribute("aria-hidden", "true");
-    const label = el("span", "quiz-review-text");
-    label.append(el("span", "quiz-review-main", d.reviewButton), el("span", "quiz-review-time", d.reviewTime));
-    review.append(icon, label);
-    // The review opens in a new tab; this tab thanks them and keeps the guide one tap away.
-    review.addEventListener("click", (e) => {
-      if (!d.reviewUrl) { e.preventDefault(); say(d.missingSay, "oops"); return; }
-      showThanks();
-    });
-    // Discreet way out: a small close button in the corner of the card (always works).
-    const close = el("button", "quiz-close");
-    close.type = "button";
-    close.setAttribute("aria-label", d.closeLabel);
-    close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
-    close.addEventListener("click", unlock);
-    wrap.append(review);
-    panel.append(wrap, close);
-    say(d.say, "happy");
-    faceGet(d.tag);
-    h.focus();
-  }
-
-  function showThanks() {
-    const d = C.done;
-    panel.replaceChildren();
-    const wrap = el("div", "quiz-done");
-    const h = el("h2", null, d.thanksTitle); h.id = "quiz-title"; h.tabIndex = -1;
-    wrap.append(h, el("p", "quiz-done-lead", d.thanksLead));
-    const open = el("button", "quiz-next", d.thanksButton + " →");
-    open.type = "button";
-    open.addEventListener("click", unlock);
-    wrap.appendChild(open);
-    panel.appendChild(wrap);
-    say(d.thanksSay, "happy");
-    h.focus({ preventScroll: true });
   }
 
   function unlock() {

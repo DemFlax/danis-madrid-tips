@@ -78,32 +78,6 @@ html.quiz-locked, html.quiz-locked body { background: var(--red); }
 .quiz-next[hidden] { display: none; }
 .quiz-next { animation: quiz-pop .3s ease; }
 
-.quiz-done { text-align: center; }
-.quiz-done h2 { font-size: clamp(2rem, 10vw, 2.8rem); }
-.quiz-done p { margin: 0 0 6px; color: var(--muted); }
-.quiz-badge { display: inline-block; margin-bottom: 12px; padding: 7px 12px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: .74rem; font-weight: 900; letter-spacing: .14em; }
-.quiz-done .quiz-done-lead { margin: 0 0 18px; color: var(--ink); font-size: 1.05rem; line-height: 1.45; }
-.quiz-review {
-  display: flex; align-items: center; justify-content: center; gap: .55em;
-  width: 100%; min-height: 64px; padding: 14px 20px;
-  border-radius: 999px; background: var(--red); color: white; text-decoration: none;
-  font-size: 1.2rem; font-weight: 900; line-height: 1.15;
-  box-shadow: 0 6px 0 #b8341f, 0 14px 30px rgba(233,75,53,.35);
-  animation: quiz-nudge 2.4s ease-in-out 1.6s infinite;
-  -webkit-tap-highlight-color: transparent;
-}
-.quiz-review:active { transform: translateY(3px); box-shadow: 0 3px 0 #b8341f; animation: none; }
-.quiz-review:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-.quiz-review-icon { font-size: 1.5rem; }
-.quiz-review-text { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
-.quiz-review-time { margin-top: 3px; font-size: .9rem; font-weight: 750; opacity: .92; }
-.quiz-review[aria-disabled="true"] { animation: none; }
-/* Small close button in the card corner: discreet, but a full 44px touch target */
-.quiz-close { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.quiz-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
-.quiz-close:focus-visible { outline: 3px solid var(--ink); outline-offset: -4px; }
-@keyframes quiz-nudge { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.04) rotate(-1deg); } 90% { transform: scale(1.02) rotate(1deg); } }
-
 /* ---------- Minion (Dani's cut-out avatar) ---------- */
 .quiz-avatar { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .quiz-avatar svg { filter: drop-shadow(2px 3px 0 rgba(23,33,58,.22)); }
