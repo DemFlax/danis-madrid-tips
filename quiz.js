@@ -1,6 +1,21 @@
 /* Dani's Madrid quiz: a 3-question game that unlocks the guide straight away.
    Nothing is stored or sent anywhere.
    Content lives in QUIZ_CONFIG; the logic below doesn't need editing to change questions. */
+// Last question, shared by every tour: the guide joke (all answers are right)
+const FAVOURITE_GUIDE = {
+  id: "q3",
+  title: "Who's your favourite guide ever?",
+  tag: "Correct! x3",
+  say: "Take your time. Think carefully.",
+  allCorrect: true,
+  options: [
+    { text: "Dani", icon: "🎩", say: "Correct! Also, excellent taste." },
+    { text: "No one better than Dani", icon: "🏆", say: "Correct! You're a very wise person." },
+    { text: "Of course Dani", icon: "⭐", say: "Correct! Was it ever in doubt?" },
+  ],
+  afterSay: " (Spoiler: they were all correct. I'm very humble.)",
+};
+
 const QUIZ_CONFIG = {
   // Set once this phone has finished the quiz (informative only: the game QR always shows the quiz)
   storageKey: "dmt-quiz-done",
@@ -48,21 +63,53 @@ const QUIZ_CONFIG = {
           say: "Loyal, I like it. But in Madrid we keep moving! Try again." },
       ],
     },
-    {
-      id: "q3",
-      title: "Who's your favourite guide ever?",
-      tag: "Correct! x3",
-      say: "Take your time. Think carefully.",
-      allCorrect: true,
-      options: [
-        { text: "Dani", icon: "🎩", say: "Correct! Also, excellent taste." },
-        { text: "No one better than Dani", icon: "🏆", say: "Correct! You're a very wise person." },
-        { text: "Of course Dani", icon: "⭐", say: "Correct! Was it ever in doubt?" },
-      ],
-      afterSay: " (Spoiler: they were all correct. I'm very humble.)",
-    },
+    FAVOURITE_GUIDE,
   ],
 };
+
+// Questions per tour. Default (site root, game QR "TTH"): Tapas, Taverns & History, above.
+// ?ult (the /ult/ page, game QR "ULT"): Ultimate Spanish Cuisine Tour. Same prize: the guide.
+// Both ULT questions work for morning and evening departures (calamari sandwich and vermouth are in both).
+const QUIZ_TOURS = {
+  ult: {
+    intro: Object.assign({}, QUIZ_CONFIG.intro, {
+      lead: "Takes 30 seconds. You've eaten enough for today anyway.",
+    }),
+    questions: [
+      {
+        id: "u1",
+        title: "What goes inside Madrid's most famous sandwich?",
+        tag: "¡Olé!",
+        say: "Easy one to warm up. You literally ate it.",
+        options: [
+          { text: "Fried calamari", icon: "🦑", correct: true,
+            say: "¡Olé! Crispy squid in a bread roll. Sounds weird, tastes amazing." },
+          { text: "Leftover paella", icon: "🥘",
+            say: "Paella in a sandwich? Chaos. Pure chaos. Try again!" },
+          { text: "Peanut butter & jelly", icon: "🥜",
+            say: "Very American of you. Not very Madrid. Try again!" },
+        ],
+      },
+      {
+        id: "u2",
+        title: "What's “la hora del vermut”?",
+        tag: "¡Eso es!",
+        say: "You did this today, so no excuses.",
+        options: [
+          { text: "A drink before lunch", icon: "🍸", correct: true,
+            say: "¡Eso es! A little vermouth, an olive, lots of chatting. Very madrileño." },
+          { text: "Nap time", icon: "😴",
+            say: "Close, but that's the siesta. Different sport. Try again!" },
+          { text: "A famous clock tower", icon: "🕰️",
+            say: "Sounds fancy. Totally made up. Try again!" },
+        ],
+      },
+      FAVOURITE_GUIDE,
+    ],
+  },
+};
+const QUIZ_TOUR = /[?&]ult(?:[=&]|$)/.test(location.search) ? "ult" : "tth";
+if (QUIZ_TOURS[QUIZ_TOUR]) Object.assign(QUIZ_CONFIG, QUIZ_TOURS[QUIZ_TOUR]);
 
 (() => {
   const root = document.documentElement;
