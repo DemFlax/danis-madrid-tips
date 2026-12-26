@@ -122,7 +122,7 @@ const QUIZ_TOURS = {
           { text: "Somebody's grandpa", icon: "👴",
             say: "OK, “yayo” does mean grandpa. But we didn't drink one. Try again!" },
           { text: "Vermouth, gin & soda", icon: "🍸", correct: true,
-            say: "¡Olé! Sweet, bubbly and stronger than it looks. Like a good grandpa." },
+            say: "¡Olé! Sweet, bubbly and a bit old-school. Like a good grandpa." },
           { text: "Oat milk & matcha", icon: "🍵",
             say: "That's the other Malasaña, two doors down. Try again!" },
         ],
