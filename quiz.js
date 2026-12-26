@@ -70,6 +70,7 @@ const QUIZ_CONFIG = {
 // Questions per tour. Default (site root, game QR "TTH"): Tapas, Taverns & History, above.
 // ?ult (the /ult/ page, game QR "ULT"): Ultimate Spanish Cuisine Tour. Same prize: the guide.
 // Both ULT questions work for morning and evening departures (calamari sandwich and vermouth are in both).
+// ?timeout (the /timeout/ page): Taste Madrid, the Time Out & Devour Tapas Tour in Malasaña. Same prize.
 const QUIZ_TOURS = {
   ult: {
     intro: Object.assign({}, QUIZ_CONFIG.intro, {
@@ -107,8 +108,44 @@ const QUIZ_TOURS = {
       FAVOURITE_GUIDE,
     ],
   },
+  timeout: {
+    intro: Object.assign({}, QUIZ_CONFIG.intro, {
+      lead: "Takes 30 seconds. Shorter than the walk to the next bar.",
+    }),
+    questions: [
+      {
+        id: "t1",
+        title: "What's in a Yayo?",
+        tag: "¡Olé!",
+        say: "Easy one to warm up. It was the first drink of the tour.",
+        options: [
+          { text: "Somebody's grandpa", icon: "👴",
+            say: "OK, “yayo” does mean grandpa. But we didn't drink one. Try again!" },
+          { text: "Vermouth, gin & soda", icon: "🍸", correct: true,
+            say: "¡Olé! Sweet, bubbly and stronger than it looks. Like a good grandpa." },
+          { text: "Oat milk & matcha", icon: "🍵",
+            say: "That's the other Malasaña, two doors down. Try again!" },
+        ],
+      },
+      {
+        id: "t2",
+        title: "What was our croqueta bar before it was a bar?",
+        tag: "¡Eso es!",
+        say: "You sat inside it today, so no excuses.",
+        options: [
+          { text: "A tobacco shop", icon: "🏪", correct: true,
+            say: "¡Eso es! A state-run tobacco shop. The croquetas are a big upgrade." },
+          { text: "A tiny bullring", icon: "🐂",
+            say: "In there? Very small bull. Very brave waiters. Try again!" },
+          { text: "Dani's living room", icon: "🛋️",
+            say: "I wish. Croquetas on the sofa, every night. Try again!" },
+        ],
+      },
+      FAVOURITE_GUIDE,
+    ],
+  },
 };
-const QUIZ_TOUR = /[?&]ult(?:[=&]|$)/.test(location.search) ? "ult" : "tth";
+const QUIZ_TOUR = Object.keys(QUIZ_TOURS).find((tour) => new URLSearchParams(location.search).has(tour)) || "tth";
 if (QUIZ_TOURS[QUIZ_TOUR]) Object.assign(QUIZ_CONFIG, QUIZ_TOURS[QUIZ_TOUR]);
 
 (() => {
