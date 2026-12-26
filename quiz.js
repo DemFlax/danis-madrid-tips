@@ -115,23 +115,23 @@ const QUIZ_TOURS = {
     questions: [
       {
         id: "t1",
-        title: "What's in a Yayo?",
+        title: "What's red vermouth usually made from?",
         tag: "¡Olé!",
-        say: "Easy one to warm up. It was the first drink of the tour.",
+        say: "Madrid runs on vermouth. This one's a bit sneaky.",
         options: [
-          { text: "Somebody's grandpa", icon: "👴",
-            say: "OK, “yayo” does mean grandpa. But we didn't drink one. Try again!" },
-          { text: "Vermouth, gin & soda", icon: "🍸", correct: true,
-            say: "¡Olé! Sweet, bubbly and a bit old-school. Like a good grandpa." },
-          { text: "Oat milk & matcha", icon: "🍵",
-            say: "That's the other Malasaña, two doors down. Try again!" },
+          { text: "Red wine", icon: "🍷",
+            say: "Makes sense. Looks right. Still wrong! Don't trust the colour. Try again!" },
+          { text: "White wine", icon: "🥂", correct: true,
+            say: "¡Olé! White wine, herbs and spices. The red is mostly caramel. Sneaky!" },
+          { text: "Grandma's cough syrup", icon: "👵",
+            say: "Same colour, very different party. Try again!" },
         ],
       },
       {
         id: "t2",
         title: "What was our croqueta bar before it was a bar?",
         tag: "¡Eso es!",
-        say: "You sat inside it today, so no excuses.",
+        say: "Malasaña loves a makeover. This bar had one too.",
         options: [
           { text: "A tobacco shop", icon: "🏪", correct: true,
             say: "¡Eso es! A state-run tobacco shop. The croquetas are a big upgrade." },
